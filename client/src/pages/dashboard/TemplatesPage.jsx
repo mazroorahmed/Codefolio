@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { updateTemplate } from '../../services/api';
 import { FiCheck, FiExternalLink } from 'react-icons/fi';
 
 // Template options shown on the selection page
@@ -46,7 +46,7 @@ const TemplatesPage = () => {
     setError('');
 
     try {
-      const res = await api.put('/profile/template', { templateId });
+      const res = await updateTemplate(templateId);
       // Update the user in context so the change is reflected immediately
       setUser(prev => ({ ...prev, templateId: res.data.templateId }));
       setSuccess(`Template changed to "${templateId}"`);

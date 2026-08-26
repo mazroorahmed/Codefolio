@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import api from '../../services/api';
+import { sendContactMessage } from '../../services/api';
 
 // ContactForm is embedded in both portfolio templates.
 // It accepts `username` so the backend knows who to email.
@@ -15,8 +15,8 @@ const ContactForm = ({ username, dark = false }) => {
     setStatus('loading');
     setServerMessage('');
     try {
-      // POST to /api/contact/:username — backend finds the owner's email internally
-      const res = await api.post(`/contact/${username}`, data);
+      // sendContactMessage(username, data) — backend finds the owner's email internally
+      const res = await sendContactMessage(username, data);
       setServerMessage(res.data.message);
       setStatus('success');
       reset();

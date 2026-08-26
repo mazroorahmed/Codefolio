@@ -1,38 +1,32 @@
-const User = require('../models/User');
+import User from '../models/User.js';
+
+// Helper: normalise techStack — accepts a comma-separated string or array
+const parseTechStack = (value) => {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  return value.split(',').map((t) => t.trim()).filter(Boolean);
+};
 
 // -------------------------------------------------------------------
-// @route   POST /api/projects
-// @desc    Add a new project to the logged-in user's profile
+// @route   POST /api/profile/projects
 // @access  Private
 // -------------------------------------------------------------------
 const addProject = async (req, res) => {
   const { title, description, techStack, githubUrl, liveUrl, imageUrl } = req.body;
 
-  if (!title) {
-    return res.status(400).json({ message: 'Project title is required' });
-  }
+  if (!title) return res.status(400).json({ message: 'Project title is required' });
 
   try {
     const user = await User.findById(req.user._id);
-
-    // Build the new project object
-    const newProject = {
+    user.projects.push({
       title,
       description: description || '',
-      // techStack comes in as a comma-separated string from the form, convert to array
-      techStack: Array.isArray(techStack)
-        ? techStack
-        : techStack ? techStack.split(',').map(t => t.trim()).filter(Boolean) : [],
-      githubUrl: githubUrl || '',
-      liveUrl: liveUrl || '',
-      imageUrl: imageUrl || '',
-    };
-
-    // Push the new project into the projects array
-    user.projects.push(newProject);
+      techStack:   parseTechStack(techStack),
+      githubUrl:   githubUrl || '',
+      liveUrl:     liveUrl   || '',
+      imageUrl:    imageUrl  || '',
+    });
     await user.save();
-
-    // Return just the updated projects array
     res.status(201).json(user.projects);
   } catch (error) {
     console.error('Add project error:', error.message);
@@ -41,34 +35,23 @@ const addProject = async (req, res) => {
 };
 
 // -------------------------------------------------------------------
-// @route   PUT /api/projects/:id
-// @desc    Update an existing project
+// @route   PUT /api/profile/projects/:id
 // @access  Private
 // -------------------------------------------------------------------
 const updateProject = async (req, res) => {
   const { title, description, techStack, githubUrl, liveUrl, imageUrl } = req.body;
 
   try {
-    const user = await User.findById(req.user._id);
-
-    // Find the specific project by its subdocument _id
+    const user    = await User.findById(req.user._id);
     const project = user.projects.id(req.params.id);
+    if (!project) return res.status(404).json({ message: 'Project not found' });
 
-    if (!project) {
-      return res.status(404).json({ message: 'Project not found' });
-    }
-
-    // Update only the fields that were provided
-    if (title !== undefined) project.title = title;
+    if (title       !== undefined) project.title       = title;
     if (description !== undefined) project.description = description;
-    if (techStack !== undefined) {
-      project.techStack = Array.isArray(techStack)
-        ? techStack
-        : techStack.split(',').map(t => t.trim()).filter(Boolean);
-    }
-    if (githubUrl !== undefined) project.githubUrl = githubUrl;
-    if (liveUrl !== undefined) project.liveUrl = liveUrl;
-    if (imageUrl !== undefined) project.imageUrl = imageUrl;
+    if (techStack   !== undefined) project.techStack   = parseTechStack(techStack);
+    if (githubUrl   !== undefined) project.githubUrl   = githubUrl;
+    if (liveUrl     !== undefined) project.liveUrl     = liveUrl;
+    if (imageUrl    !== undefined) project.imageUrl    = imageUrl;
 
     await user.save();
     res.json(user.projects);
@@ -79,23 +62,17 @@ const updateProject = async (req, res) => {
 };
 
 // -------------------------------------------------------------------
-// @route   DELETE /api/projects/:id
-// @desc    Delete a project
+// @route   DELETE /api/profile/projects/:id
 // @access  Private
 // -------------------------------------------------------------------
 const deleteProject = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
-
+    const user    = await User.findById(req.user._id);
     const project = user.projects.id(req.params.id);
-    if (!project) {
-      return res.status(404).json({ message: 'Project not found' });
-    }
+    if (!project) return res.status(404).json({ message: 'Project not found' });
 
-    // Remove the subdocument from the array
     project.deleteOne();
     await user.save();
-
     res.json(user.projects);
   } catch (error) {
     console.error('Delete project error:', error.message);
@@ -103,4 +80,4 @@ const deleteProject = async (req, res) => {
   }
 };
 
-module.exports = { addProject, updateProject, deleteProject };
+export { addProject, updateProject, deleteProject };

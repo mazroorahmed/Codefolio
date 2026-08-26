@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { addProject, editProject, removeProject } from '../../services/api';
 import { FiPlus, FiEdit2, FiTrash2, FiX, FiExternalLink, FiGithub, FiFolder } from 'react-icons/fi';
 
 // ProjectForm — used for both Add and Edit
@@ -90,7 +90,7 @@ const ProjectsPage = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.post('/profile/projects', data);
+      const res = await addProject(data);
       setProjects(res.data);
       setUser(prev => ({ ...prev, projects: res.data }));
       setShowForm(false);
@@ -105,7 +105,7 @@ const ProjectsPage = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.put(`/profile/projects/${editingProject._id}`, data);
+      const res = await editProject(editingProject._id, data);
       setProjects(res.data);
       setUser(prev => ({ ...prev, projects: res.data }));
       setEditingProject(null);
@@ -120,7 +120,7 @@ const ProjectsPage = () => {
     if (!window.confirm('Delete this project?')) return;
     setDeletingId(projectId);
     try {
-      const res = await api.delete(`/profile/projects/${projectId}`);
+      const res = await removeProject(projectId);
       setProjects(res.data);
       setUser(prev => ({ ...prev, projects: res.data }));
     } catch (err) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import api from '../services/api';
+import { fetchPublicPortfolio } from '../services/api';
 import templateMap from '../templates/templateMap';
 
 const PortfolioPage = () => {
@@ -21,7 +21,7 @@ const PortfolioPage = () => {
       setUser(null);
 
       try {
-        const res = await api.get(`/users/portfolio/${username}`);
+        const res = await fetchPublicPortfolio(username);
         setUser(res.data);
       } catch (err) {
         setNotFound(true);

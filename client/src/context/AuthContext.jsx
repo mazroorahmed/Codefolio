@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import api from '../services/api';
+import api, { registerUser, loginUser, fetchCurrentUser } from '../services/api';
 
 // Create the context object — this is what components will consume
 const AuthContext = createContext();
@@ -14,7 +14,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      api.get('/auth/me')
+      fetchCurrentUser()
         .then((res) => setUser(res.data))
         .catch(() => {
           // Token is invalid or expired — clear it
@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }) => {
 
   // Register a new user, save the token, set the user in state
   const register = async (formData) => {
-    const res = await api.post('/auth/register', formData);
+    const res = await registerUser(formData);
     localStorage.setItem('token', res.data.token);
     setUser(res.data);
     return res.data;
@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
 
   // Login, save the token, set the user in state
   const login = async (formData) => {
-    const res = await api.post('/auth/login', formData);
+    const res = await loginUser(formData);
     localStorage.setItem('token', res.data.token);
     setUser(res.data);
     return res.data;

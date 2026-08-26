@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { updateProfile as apiUpdateProfile } from '../../services/api';
 import LivePreviewPanel from '../../components/LivePreviewPanel';
 
 const ProfilePage = () => {
@@ -49,7 +49,7 @@ const ProfilePage = () => {
     setSuccess('');
     setError('');
     try {
-      const res = await api.put('/profile', data);
+      const res = await apiUpdateProfile(data);
       // Update AuthContext so the sidebar name/avatar reflects the saved data
       setUser(prev => ({ ...prev, ...res.data }));
       setSuccess('Profile saved successfully!');

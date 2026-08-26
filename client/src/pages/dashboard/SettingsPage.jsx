@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { updateCustomDomain } from '../../services/api';
 import ProBadge from '../../components/ProBadge';
 
 const SettingsPage = () => {
@@ -19,7 +19,7 @@ const SettingsPage = () => {
     setDomainSuccess('');
     setDomainError('');
     try {
-      const res = await api.put('/profile/custom-domain', { customDomain: data.customDomain });
+      const res = await updateCustomDomain(data.customDomain);
       setUser(prev => ({ ...prev, customDomain: res.data.customDomain }));
       setDomainSuccess('Custom domain saved.');
     } catch (err) {

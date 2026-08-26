@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../services/api';
+import { addSkill, removeSkill } from '../../services/api';
 import { FiTrash2, FiPlus } from 'react-icons/fi';
 
 const CATEGORIES = ['Frontend', 'Backend', 'Database', 'Tools', 'Other'];
@@ -35,8 +35,7 @@ const SkillsPage = () => {
     setLoading(true);
     setError('');
     try {
-      const res = await api.post('/profile/skills', data);
-      // Backend returns the full updated skills array
+      const res = await addSkill(data);
       setSkills(res.data);
       setUser(prev => ({ ...prev, skills: res.data }));
       reset({ name: '', category: 'Frontend' });
@@ -50,7 +49,7 @@ const SkillsPage = () => {
   const handleDelete = async (skillId) => {
     setDeletingId(skillId);
     try {
-      const res = await api.delete(`/profile/skills/${skillId}`);
+      const res = await removeSkill(skillId);
       setSkills(res.data);
       setUser(prev => ({ ...prev, skills: res.data }));
     } catch (err) {
